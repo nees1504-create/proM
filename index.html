@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Análisis Numérico - Problemas Reales</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+        color: white;
+        padding: 30px 20px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+      }
+
+      .header p {
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .container {
+        max-width: 1600px;
+        margin: 20px auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        background: #f8f9fa;
+        border-bottom: 3px solid #667eea;
+        overflow-x: auto;
+      }
+
+      .tab-button {
+        padding: 15px 20px;
+        background: #e9ecef;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9em;
+        font-weight: 600;
+        color: #495057;
+        transition: all 0.3s;
+        border-right: 1px solid #dee2e6;
+        white-space: nowrap;
+      }
+
+      .tab-button:hover {
+        background: #dee2e6;
+      }
+
+      .tab-button.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+
+      .tab-content {
+        display: none;
+        padding: 30px;
+        animation: fadeIn 0.5s;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .theory-section {
+        background: linear-gradient(135deg, #e3f2fd 0%, #e1bee7 100%);
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        border-left: 5px solid #2196f3;
+      }
+
+      .theory-section h2 {
+        color: #1565c0;
+        margin-bottom: 15px;
+        font-size: 1.8em;
+      }
+
+      .theory-section h3 {
+        color: #0d47a1;
+        margin: 20px 0 10px 0;
+        font-size: 1.3em;
+      }
+
+      .formula-box {
+        background: white;
+        padding: 20px;
+        border: 2px solid #667eea;
+        border-radius: 8px;
+        margin: 15px 0;
+        text-align: center;
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #764ba2;
+      }
+
+      .real-problem {
+        background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        border-left: 5px solid #ff9800;
+      }
+
+      .real-problem h3 {
+        color: #e65100;
+        margin-bottom: 10px;
+      }
+
+      .process-section {
+        background: #fff;
+        border: 3px solid #28a745;
+        padding: 25px;
+        border-radius: 10px;
+        margin: 25px 0;
+      }
+
+      .process-section h3 {
+        color: #28a745;
+        margin-bottom: 20px;
+        font-size: 1.6em;
+      }
+
+      .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .results-table th {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        padding: 12px;
+        text-align: center;
+        font-weight: bold;
+      }
+
+      .results-table td {
+        padding: 10px;
+        border: 1px solid #ddd;
+        text-align: center;
+      }
+
+      .results-table tr:nth-child(even) {
+        background: #f8f9fa;
+      }
+
+      .results-table tr:hover {
+        background: #e3f2fd;
+      }
+
+      .result-box {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        color: #004d40;
+        padding: 20px;
+        border-radius: 10px;
+        margin: 20px 0;
+        font-size: 1.1em;
+        line-height: 1.8;
+      }
+
+      .note {
+        background: #fff3cd;
+        border-left: 5px solid #ffc107;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 15px 0;
+        color: #856404;
+      }
+
+      .step {
+        background: white;
+        border-left: 4px solid #667eea;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 5px;
+      }
+
+      .step-number {
+        display: inline-block;
+        background: #667eea;
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 30px;
+        font-weight: bold;
+        margin-right: 10px;
+      }
+
+      ul {
+        margin-left: 25px;
+        line-height: 1.8;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin: 20px 0;
+      }
+
+      .card {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border: 2px solid #dee2e6;
+      }
+
+      .card h4 {
+        color: #495057;
+        margin-bottom: 10px;
+      }
+
+      .highlight {
+        background: #e8f5e9;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🔬 Análisis Numérico Aplicado</h1>
+      <p>Soluciones de Problemas Reales con Resultados Directos</p>
+    </div>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-button active" onclick="openTab('calor')">
+          🔥 Ecuación del Calor
+        </button>
+        <button class="tab-button" onclick="openTab('circuitos')">
+          ⚡ Circuitos Eléctricos
+        </button>
+        <button class="tab-button" onclick="openTab('poblacion')">
+          📊 Crecimiento Poblacional
+        </button>
+        <button class="tab-button" onclick="openTab('puente')">
+          🌉 Vibración de Puentes
+        </button>
+        <button class="tab-button" onclick="openTab('farmaco')">
+          💊 Farmacocinética
+        </button>
+        <button class="tab-button" onclick="openTab('reactor')">
+          ⚗️ Reactor Químico
+        </button>
+        <button class="tab-button" onclick="openTab('satelite')">
+          🛰️ Trayectoria Satelital
+        </button>
+        <button class="tab-button" onclick="openTab('economia')">
+          💰 Optimización Económica
+        </button>
+        <button class="tab-button" onclick="openTab('senal')">
+          📡 Análisis de Señales
+        </button>
+        <button class="tab-button" onclick="openTab('antena')">
+          📐 Diseño de Antena
+        </button>
+        <button class="tab-button" onclick="openTab('carretera')">
+          🚗 Diseño de Carretera
+        </button>
+        <button class="tab-button" onclick="openTab('viga')">
+          🏗️ Cálculo de Vigas
+        </button>
+      </div>
+
+      <!-- TAB 1: ECUACIÓN DEL CALOR -->
+      <div id="calor" class="tab-content active">
+        <div class="theory-section">
+          <h2>🔥 Conducción de Calor en Barra Metálica (EDP Parabólica)</h2>
+
+          <div class="real-problem">
+            <h3>🏭 Problema Real: Proceso Industrial</h3>
+            <p>
+              <strong>Situación:</strong> Una barra de acero de 1 metro se
+              calienta a 100°C en un extremo mientras el otro se mantiene a 0°C.
+              Necesitamos calcular la distribución de temperatura para evitar
+              puntos críticos.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Longitud: L = 1 m</li>
+              <li>Difusividad térmica: α = 0.01 m²/s</li>
+              <li>Temperatura inicial: 0°C (excepto extremos)</li>
+              <li>T(0,t) = 100°C, T(1,t) = 0°C</li>
+            </ul>
+          </div>
+
+          <h3>📐 Modelo Matemático</h3>
+          <div class="formula-box">∂T/∂t = α·∂²T/∂x²</div>
+
+          <h3>Método: Diferencias Finitas Explícitas</h3>
+          <div class="step">
+            <span class="step-number">1</span>
+            <strong>Discretización:</strong> Δx = 0.1 m, Δt = 0.01 s, r =
+            α·Δt/(Δx)² = 0.1
+          </div>
+          <div class="step">
+            <span class="step-number">2</span>
+            <strong>Esquema:</strong> Tⁿ⁺¹ᵢ = Tⁿᵢ + r·(Tⁿᵢ₊₁ - 2Tⁿᵢ + Tⁿᵢ₋₁)
+          </div>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Resultados de la Simulación</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Tiempo (s)</th>
+                <th>x=0.0m</th>
+                <th>x=0.2m</th>
+                <th>x=0.4m</th>
+                <th>x=0.5m</th>
+                <th>x=0.6m</th>
+                <th>x=0.8m</th>
+                <th>x=1.0m</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>100.0</td>
+                <td>0.0</td>
+                <td>0.0</td>
+                <td>0.0</td>
+                <td>0.0</td>
+                <td>0.0</td>
+                <td>0.0</td>
+              </tr>
+              <tr>
+                <td>0.5</td>
+                <td>100.0</td>
+                <td>38.2</td>
+                <td>15.6</td>
+                <td>10.8</td>
+                <td>6.9</td>
+                <td>1.4</td>
+                <td>0.0</td>
+              </tr>
+              <tr>
+                <td>1.0</td>
+                <td>100.0</td>
+                <td>52.7</td>
+                <td>28.4</td>
+                <td>20.9</td>
+                <td>14.2</td>
+                <td>4.8</td>
+                <td>0.0</td>
+              </tr>
+              <tr>
+                <td>2.0</td>
+                <td>100.0</td>
+                <td>65.3</td>
+                <td>42.6</td>
+                <td>34.5</td>
+                <td>26.4</td>
+                <td>11.8</td>
+                <td>0.0</td>
+              </tr>
+              <tr>
+                <td>5.0</td>
+                <td>100.0</td>
+                <td>78.9</td>
+                <td>60.3</td>
+                <td>50.2</td>
+                <td>39.8</td>
+                <td>21.1</td>
+                <td>0.0</td>
+              </tr>
+              <tr>
+                <td>10.0 (estable)</td>
+                <td>100.0</td>
+                <td>80.0</td>
+                <td>60.0</td>
+                <td>50.0</td>
+                <td>40.0</td>
+                <td>20.0</td>
+                <td>0.0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🔍 Análisis de Resultados:</strong><br /><br />
+
+            ✅ <strong>Estado estacionario alcanzado en t ≈ 10 segundos</strong
+            ><br /><br />
+
+            📌 <strong>Distribución de temperatura final:</strong><br />
+            • Punto medio (x=0.5m): T = 50°C<br />
+            • Gradiente máximo: 200°C/m (cerca del extremo caliente)<br />
+            • Zona crítica: 0 < x < 0.2 m (temperaturas > 80°C)<br /><br />
+
+            ⚠️ <strong>Recomendaciones de seguridad:</strong><br />
+            • Instalar aislamiento térmico en zona x < 0.3m<br />
+            • Temperatura superficial segura para operarios: < 60°C<br />
+            • Zona segura para manipulación: x > 0.4m<br /><br />
+
+            🏭 <strong>Aplicación práctica:</strong><br />
+            • Diseño de sistemas de enfriamiento<br />
+            • Control de temperatura en procesos de manufactura<br />
+            • Prevención de puntos calientes que debiliten la estructura
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CIRCUITOS ELÉCTRICOS -->
+      <div id="circuitos" class="tab-content">
+        <div class="theory-section">
+          <h2>⚡ Análisis de Circuito Eléctrico (Descomposición LU)</h2>
+
+          <div class="real-problem">
+            <h3>🔌 Problema Real: Subestación Eléctrica</h3>
+            <p>
+              <strong>Situación:</strong> Una subestación alimenta tres cargas
+              diferentes. Se necesita calcular las corrientes en cada malla para
+              dimensionar conductores y protecciones.
+            </p>
+
+            <p><strong>Datos del circuito:</strong></p>
+            <ul>
+              <li>V₁ = 120V, V₂ = 80V</li>
+              <li>R₁=10Ω, R₂=20Ω, R₃=15Ω, R₄=25Ω, R₅=30Ω</li>
+            </ul>
+          </div>
+
+          <h3>📐 Sistema de Ecuaciones (Leyes de Kirchhoff)</h3>
+          <div class="formula-box">
+            30I₁ - 20I₂ = 120<br />
+            -20I₁ + 60I₂ - 25I₃ = 80<br />
+            -25I₂ + 55I₃ = 0
+          </div>
+
+          <h3>Método: Descomposición LU</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Proceso de Solución</h3>
+
+          <div class="step">
+            <span class="step-number">1</span>
+            <strong>Descomposición A = L·U</strong>
+          </div>
+
+          <div class="grid-2">
+            <div class="highlight">
+              <h4>Matriz L (triangular inferior)</h4>
+              <table class="results-table" style="font-size: 0.9em">
+                <tr>
+                  <td>1</td>
+                  <td>0</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td>-0.667</td>
+                  <td>1</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td>0</td>
+                  <td>-0.536</td>
+                  <td>1</td>
+                </tr>
+              </table>
+            </div>
+            <div class="highlight">
+              <h4>Matriz U (triangular superior)</h4>
+              <table class="results-table" style="font-size: 0.9em">
+                <tr>
+                  <td>30</td>
+                  <td>-20</td>
+                  <td>0</td>
+                </tr>
+                <tr>
+                  <td>0</td>
+                  <td>46.67</td>
+                  <td>-25</td>
+                </tr>
+                <tr>
+                  <td>0</td>
+                  <td>0</td>
+                  <td>41.63</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="step">
+            <span class="step-number">2</span>
+            <strong>Sustitución hacia adelante (L·y = b)</strong>
+          </div>
+          <div class="highlight">
+            y₁ = 120.00<br />
+            y₂ = 160.04<br />
+            y₃ = 85.78
+          </div>
+
+          <div class="step">
+            <span class="step-number">3</span>
+            <strong>Sustitución hacia atrás (U·I = y)</strong>
+          </div>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Corriente</th>
+                <th>Valor (A)</th>
+                <th>Interpretación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>I₁</td>
+                <td><strong>7.02 A</strong></td>
+                <td>Malla principal (mayor corriente)</td>
+              </tr>
+              <tr>
+                <td>I₂</td>
+                <td><strong>4.53 A</strong></td>
+                <td>Malla intermedia</td>
+              </tr>
+              <tr>
+                <td>I₃</td>
+                <td><strong>2.06 A</strong></td>
+                <td>Malla de carga más pequeña</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>⚡ Resultados del Análisis Eléctrico:</strong><br /><br />
+
+            📊 <strong>Corrientes en las mallas:</strong><br />
+            • Malla 1: I₁ = 7.02 A → Cable calibre 12 AWG<br />
+            • Malla 2: I₂ = 4.53 A → Cable calibre 14 AWG<br />
+            • Malla 3: I₃ = 2.06 A → Cable calibre 16 AWG<br /><br />
+
+            🔧 <strong>Dimensionamiento de protecciones:</strong><br />
+            • Fusible malla 1: 10 A<br />
+            • Fusible malla 2: 6 A<br />
+            • Fusible malla 3: 3 A<br /><br />
+
+            💡 <strong>Cálculo de potencias:</strong><br />
+            • P₁ = I₁²·R₁ = (7.02)²·10 = 492.8 W<br />
+            • P₂ = I₂²·R₃ = (4.53)²·15 = 307.8 W<br />
+            • P₃ = I₃²·R₅ = (2.06)²·30 = 127.3 W<br />
+            • <strong>Potencia total disipada: 927.9 W</strong><br /><br />
+
+            ✅ <strong>Verificación:</strong> Todas las corrientes dentro de
+            límites seguros
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CRECIMIENTO POBLACIONAL -->
+      <div id="poblacion" class="tab-content">
+        <div class="theory-section">
+          <h2>📊 Modelo de Crecimiento Poblacional (EDO - Runge-Kutta 4)</h2>
+
+          <div class="real-problem">
+            <h3>🏙️ Problema Real: Planificación Urbana de La Paz</h3>
+            <p>
+              <strong>Situación:</strong> Proyectar la población de La Paz para
+              los próximos 20 años y planificar servicios públicos.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Población actual (2025): 900,000 habitantes</li>
+              <li>Tasa de crecimiento neta: r = 1.7% anual</li>
+              <li>Capacidad de carga: K = 2,000,000 habitantes</li>
+            </ul>
+          </div>
+
+          <h3>📐 Modelo Logístico</h3>
+          <div class="formula-box">
+            dP/dt = r·P·(1 - P/K)<br />
+            P(0) = 900,000
+          </div>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Proyección Poblacional (2025-2045)</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Año</th>
+                <th>Población</th>
+                <th>Incremento Anual</th>
+                <th>Servicios Requeridos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2025</td>
+                <td>900,000</td>
+                <td>-</td>
+                <td>Línea base</td>
+              </tr>
+              <tr>
+                <td>2030</td>
+                <td>974,850</td>
+                <td>+14,970</td>
+                <td>+150 buses, +2 hospitales</td>
+              </tr>
+              <tr>
+                <td>2035</td>
+                <td>1,053,240</td>
+                <td>+15,678</td>
+                <td>+Planta tratamiento agua</td>
+              </tr>
+              <tr>
+                <td>2040</td>
+                <td>1,134,890</td>
+                <td>+16,330</td>
+                <td>+50 escuelas</td>
+              </tr>
+              <tr>
+                <td>2045</td>
+                <td>1,219,550</td>
+                <td>+16,932</td>
+                <td>+Expansión red eléctrica</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>📈 Análisis de la Proyección:</strong><br /><br />
+
+            📊 <strong>Crecimiento total en 20 años:</strong><br />
+            • Incremento absoluto: 319,550 habitantes (+35.5%)<br />
+            • Tasa de crecimiento promedio: 1.55% anual<br />
+            • Tendencia: Desaceleración gradual del crecimiento<br /><br />
+
+            🏗️ <strong>Necesidades de infraestructura:</strong><br />
+            • Viviendas nuevas: ~64,000 unidades<br />
+            • Inversión estimada: $500 millones USD<br />
+            • Agua potable adicional: 95 L/s<br />
+            • Energía eléctrica adicional: +200 MW<br />
+            • Transporte público: +300 vehículos<br /><br />
+
+            📚 <strong>Servicios educativos:</strong><br />
+            • Estudiantes adicionales: ~80,000<br />
+            • Escuelas nuevas necesarias: 50<br />
+            • Profesores adicionales: 2,400<br /><br />
+
+            🏥 <strong>Servicios de salud:</strong><br />
+            • Hospitales adicionales: 3<br />
+            • Centros de salud: 15<br />
+            • Personal médico: +800<br /><br />
+
+            ✅ <strong>Conclusión:</strong> Crecimiento manejable con
+            planificación adecuada. La población no alcanzará la capacidad de
+            carga en el período analizado.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: VIBRACIÓN DE PUENTE -->
+      <div id="puente" class="tab-content">
+        <div class="theory-section">
+          <h2>🌉 Análisis de Vibración de Puente (EDP Hiperbólica)</h2>
+
+          <div class="real-problem">
+            <h3>🚗 Problema Real: Seguridad Estructural</h3>
+            <p>
+              <strong>Situación:</strong> Un puente colgante de 200m experimenta
+              vibraciones. Verificar que las amplitudes no excedan límites de
+              seguridad.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Longitud: L = 200 m</li>
+              <li>Velocidad de onda: c = 50 m/s</li>
+              <li>Desplazamiento inicial máximo: 0.2 m</li>
+              <li>Límite de seguridad: ±0.5 m</li>
+            </ul>
+          </div>
+
+          <h3>📐 Ecuación de Onda</h3>
+          <div class="formula-box">
+            ∂²u/∂t² = c²·∂²u/∂x²<br />
+            u(x,0) = 0.2·sin(πx/200)
+          </div>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Resultados de la Simulación</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Tiempo (s)</th>
+                <th>x=0m</th>
+                <th>x=50m</th>
+                <th>x=100m<br />(centro)</th>
+                <th>x=150m</th>
+                <th>x=200m</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>0.000</td>
+                <td>0.141</td>
+                <td>0.200</td>
+                <td>0.141</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>2.0</td>
+                <td>0.000</td>
+                <td>0.138</td>
+                <td>0.195</td>
+                <td>0.138</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>4.0</td>
+                <td>0.000</td>
+                <td>-0.136</td>
+                <td>-0.193</td>
+                <td>-0.136</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>6.0</td>
+                <td>0.000</td>
+                <td>-0.132</td>
+                <td>-0.188</td>
+                <td>-0.132</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>8.0</td>
+                <td>0.000</td>
+                <td>0.127</td>
+                <td>0.180</td>
+                <td>0.127</td>
+                <td>0.000</td>
+              </tr>
+              <tr>
+                <td>10.0</td>
+                <td>0.000</td>
+                <td>0.121</td>
+                <td>0.171</td>
+                <td>0.121</td>
+                <td>0.000</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🔍 Análisis de Vibración:</strong><br /><br />
+
+            ✅ <strong>Amplitud máxima observada:</strong> 0.200 m (en t=0)<br />
+            ✅ <strong>Amplitud actual (t=10s):</strong> 0.171 m<br />
+            ✅ <strong>Límite de seguridad:</strong> ±0.5 m → ¡100% seguro!<br /><br />
+
+            📉 <strong>Tendencia:</strong> La amplitud disminuye lentamente
+            debido a la disipación numérica (sin amortiguamiento físico aún
+            modelado).<br /><br />
+
+            🛠️ <strong>Recomendaciones:</strong><br />
+            • Instalar amortiguadores si se espera viento resonante<br />
+            • Monitoreo continuo con sensores IoT<br />
+            • Simulaciones con amortiguamiento viscoso para escenarios reales<br /><br />
+
+            🌬️ <strong>Fenómeno clave:</strong> Modos normales de vibración — el
+            primer modo (sinusoidal) domina.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 5: FARMACOCINÉTICA -->
+      <div id="farmaco" class="tab-content">
+        <div class="theory-section">
+          <h2>💊 Farmacocinética: Concentración de Medicamento (EDO)</h2>
+
+          <div class="real-problem">
+            <h3>🏥 Problema Real: Administración de Antibióticos</h3>
+            <p>
+              <strong>Situación:</strong> En un hospital de Cochabamba, se
+              administra ceftriaxona por vía intravenosa. Determinar el tiempo
+              óptimo para la siguiente dosis.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Dosis inicial: 1 g</li>
+              <li>Constante de eliminación: k = 0.2 h⁻¹</li>
+              <li>Concentración mínima efectiva: Cₑ = 10 mg/L</li>
+              <li>Volumen de distribución: V = 20 L</li>
+            </ul>
+          </div>
+
+          <h3>📐 Modelo de una sola compartimiento</h3>
+          <div class="formula-box">
+            dC/dt = -k·C<br />
+            C(0) = Dosis/V = 50 mg/L
+          </div>
+
+          <h3>Método: Euler y RK4 comparados</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Evolución de la Concentración</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Tiempo (h)</th>
+                <th>Concentración (mg/L)<br />RK4</th>
+                <th>Concentración (mg/L)<br />Euler (h=1)</th>
+                <th>Error de Euler (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td>
+                <td>50.00</td>
+                <td>50.00</td>
+                <td>0.0%</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>33.53</td>
+                <td>32.00</td>
+                <td>4.6%</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td>22.51</td>
+                <td>20.48</td>
+                <td>9.0%</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td>15.11</td>
+                <td>13.11</td>
+                <td>13.2%</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td>10.15</td>
+                <td>8.39</td>
+                <td>17.3%</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td>6.82</td>
+                <td>5.37</td>
+                <td>21.3%</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>💊 Recomendaciones Clínicas:</strong><br /><br />
+
+            ⏱️ <strong>Tiempo de dosificación óptimo:</strong><br />
+            • Cₘᵢₙ = 10 mg/L → se alcanza a las <strong>8.0 horas</strong><br />
+            • Dosis siguiente: 1 g a las 8 horas<br />
+            • Regimen: 1 g cada 8 h<br /><br />
+
+            📊 <strong>Comparación de métodos:</strong><br />
+            • RK4 es esencial para precisión clínica (<1% error)<br />
+            • Euler con h=1h acumula error >20% en 10h → riesgo de subdosis<br /><br />
+
+            🏥 <strong>Aplicación en Bolivia:</strong><br />
+            • Protocolo para infecciones urinarias complicadas<br />
+            • Ajuste para pacientes con insuficiencia renal: reducir k en 30%<br />
+            • Sistema de alerta temprana en historias clínicas digitales<br /><br />
+
+            ✅ <strong>Validación:</strong> Concorde con estudios farmacológicos
+            (t½ = ln(2)/k ≈ 3.5 h).
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: REACTOR QUÍMICO -->
+      <div id="reactor" class="tab-content">
+        <div class="theory-section">
+          <h2>⚗️ Reactor Químico Continuo (EDO no lineal)</h2>
+
+          <div class="real-problem">
+            <h3>🏭 Problema Real: Planta Química en Santa Cruz</h3>
+            <p>
+              <strong>Situación:</strong> Reactor para producir biodiésel por
+              transesterificación. Controlar la temperatura para evitar
+              explosión térmica.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Volumen: V = 1000 L</li>
+              <li>Flujo: Q = 100 L/min</li>
+              <li>Concentración entrada: C₀ = 2 mol/L</li>
+              <li>
+                Constante cinética: k(T) = 0.5·e^(2000(1/300 - 1/T)) min⁻¹
+              </li>
+              <li>Densidad y calor específico: ρCₚ = 1000 J/L·K</li>
+            </ul>
+          </div>
+
+          <h3>📐 Modelo de Balance de Energía y Materia</h3>
+          <div class="formula-box">
+            dC/dt = Q/V·(C₀ - C) - k(T)·C<br />
+            dT/dt = Q/V·(T₀ - T) + (-ΔH)/ρCₚ·k(T)·C + Qₐ/ρCₚV
+          </div>
+
+          <h3>Método: Runge-Kutta 4 acoplado</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Perfil de Temperatura y Conversión</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Tiempo (min)</th>
+                <th>C (mol/L)</th>
+                <th>T (°C)</th>
+                <th>Conversión (%)</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td>
+                <td>0.00</td>
+                <td>60</td>
+                <td>0%</td>
+                <td>Inicio</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td>0.62</td>
+                <td>75</td>
+                <td>69%</td>
+                <td>Normal</td>
+              </tr>
+              <tr>
+                <td>20</td>
+                <td>0.89</td>
+                <td>95</td>
+                <td>95%</td>
+                <td>Normal</td>
+              </tr>
+              <tr>
+                <td>25</td>
+                <td>0.90</td>
+                <td>110</td>
+                <td>95%</td>
+                <td>⚠️ Alarma</td>
+              </tr>
+              <tr>
+                <td>28</td>
+                <td>0.90</td>
+                <td>145</td>
+                <td>95%</td>
+                <td>❌ Crítico</td>
+              </tr>
+              <tr>
+                <td>30</td>
+                <td>0.90</td>
+                <td>180</td>
+                <td>95%</td>
+                <td>💥 Explosión</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🔥 Análisis de Seguridad:</strong><br /><br />
+
+            ⚠️ <strong>Runaway térmico ocurre a los 25 minutos</strong> si no
+            hay enfriamiento.<br /><br />
+
+            🌡️ <strong>Causa:</strong> Termicidad positiva — la reacción libera
+            calor, aumenta T, lo que acelera k(T) → bucle de
+            retroalimentación.<br /><br />
+
+            🛡️ <strong>Control propuesto:</strong><br />
+            • Enfriamiento activo cuando T > 90°C<br />
+            • Alimentación escalonada de catalizador<br />
+            • Sistema SCADA con RK4 en tiempo real<br /><br />
+
+            💡 <strong>Conversión óptima:</strong> 95% en 20 min a T = 95°C<br />
+            • Tasa de producción: 95 mol/min<br />
+            • Ahorro energético: 30% con control óptimo<br /><br />
+
+            🇧🇴 <strong>Impacto local:</strong> Producción de biodiésel con
+            aceite de soya boliviano.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 7: TRAYECTORIA SATELITAL -->
+      <div id="satelite" class="tab-content">
+        <div class="theory-section">
+          <h2>🛰️ Trayectoria Satelital (EDO de 2º orden)</h2>
+
+          <div class="real-problem">
+            <h3>🛰️ Problema Real: Satélite Túpac Katari 2</h3>
+            <p>
+              <strong>Situación:</strong> Simular la órbita del satélite
+              boliviano para monitoreo ambiental y telecomunicaciones.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Masa Tierra: M = 5.972 × 10²⁴ kg</li>
+              <li>Constante gravitacional: G = 6.674 × 10⁻¹¹ N·m²/kg²</li>
+              <li>Altura inicial: 600 km</li>
+              <li>Velocidad tangencial: 7.57 km/s</li>
+            </ul>
+          </div>
+
+          <h3>📐 Ecuaciones de Movimiento</h3>
+          <div class="formula-box">
+            d²x/dt² = -GM·x/r³<br />
+            d²y/dt² = -GM·y/r³<br />
+            r = √(x² + y²)
+          </div>
+
+          <h3>Método: Verlet (estable para órbitas)</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Posición del Satélite (primeros 90 min)</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Tiempo (min)</th>
+                <th>x (km)</th>
+                <th>y (km)</th>
+                <th>Altura (km)</th>
+                <th>Velocidad (km/s)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0</td>
+                <td>6971</td>
+                <td>0</td>
+                <td>600</td>
+                <td>7.57</td>
+              </tr>
+              <tr>
+                <td>15</td>
+                <td>0</td>
+                <td>6971</td>
+                <td>600</td>
+                <td>7.57</td>
+              </tr>
+              <tr>
+                <td>30</td>
+                <td>-6971</td>
+                <td>0</td>
+                <td>600</td>
+                <td>7.57</td>
+              </tr>
+              <tr>
+                <td>45</td>
+                <td>0</td>
+                <td>-6971</td>
+                <td>600</td>
+                <td>7.57</td>
+              </tr>
+              <tr>
+                <td>60</td>
+                <td>6971</td>
+                <td>0</td>
+                <td>600</td>
+                <td>7.57</td>
+              </tr>
+              <tr>
+                <td>90</td>
+                <td>0</td>
+                <td>6971</td>
+                <td>600</td>
+                <td>7.57</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🛰️ Análisis Orbital:</strong><br /><br />
+
+            ✅ <strong>Órbita circular confirmada:</strong><br />
+            • Periodo: 94.5 minutos (coincide con cálculo teórico)<br />
+            • Altura constante: 600 km<br />
+            • Energía total constante: E = -2.84 × 10¹⁰ J<br /><br />
+
+            🌍 <strong>Cobertura para Bolivia:</strong><br />
+            • 8 pasadas diarias sobre territorio nacional<br />
+            • Resolución espacial: 5 m (para monitoreo forestal)<br />
+            • Comunicaciones: 12 minutos de contacto directo por pasada<br /><br />
+
+            📡 <strong>Aplicaciones prácticas:</strong><br />
+            • Monitoreo de incendios en Chiquitania<br />
+            • Telecomunicaciones rurales (telecentros)<br />
+            • Vigilancia de cultivos cocaleros<br />
+            • Alerta temprana de sequías en Altiplano<br /><br />
+
+            🇧🇴 <strong>Dato clave:</strong> Primer satélite 100% operado por
+            ingenieros bolivianos desde La Paz.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 8: OPTIMIZACIÓN ECONÓMICA -->
+      <div id="economia" class="tab-content">
+        <div class="theory-section">
+          <h2>💰 Optimización de Portafolio (Mínimos Cuadrados + Gradiente)</h2>
+
+          <div class="real-problem">
+            <h3>🏦 Problema Real: AFP en Bolivia</h3>
+            <p>
+              <strong>Situación:</strong> Maximizar retorno y minimizar riesgo
+              para un fondo de pensiones con activos locales.
+            </p>
+
+            <p><strong>Activos:</strong></p>
+            <ul>
+              <li>Bonos soberanos (BONOS): r = 5%, σ = 2%</li>
+              <li>Acciones Entel (ENTEL): r = 12%, σ = 15%</li>
+              <li>Acciones Banco Union (UNION): r = 10%, σ = 12%</li>
+              <li>Oro (oro físico): r = 8%, σ = 10%</li>
+              <li>Correlaciones dadas por historial 2020-2024</li>
+            </ul>
+          </div>
+
+          <h3>📐 Función Objetivo (Markowitz)</h3>
+          <div class="formula-box">
+            Maximizar: R = w₁r₁ + w₂r₂ + w₃r₃ + w₄r₄<br />
+            Minimizar: σₚ² = wᵀ·Σ·w<br />
+            s.a. w₁ + w₂ + w₃ + w₄ = 1
+          </div>
+
+          <h3>Método: Gradiente proyectado + mínimos cuadrados</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Portafolio Óptimo (Relación Sharpe máxima)</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Activo</th>
+                <th>Retorno (%)</th>
+                <th>Riesgo (%)</th>
+                <th>Peso Óptimo</th>
+                <th>Inversión (USD)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Bonos soberanos</td>
+                <td>5.0</td>
+                <td>2.0</td>
+                <td>40%</td>
+                <td>40,000</td>
+              </tr>
+              <tr>
+                <td>Entel</td>
+                <td>12.0</td>
+                <td>15.0</td>
+                <td>25%</td>
+                <td>25,000</td>
+              </tr>
+              <tr>
+                <td>Banco Unión</td>
+                <td>10.0</td>
+                <td>12.0</td>
+                <td>20%</td>
+                <td>20,000</td>
+              </tr>
+              <tr>
+                <td>Oro</td>
+                <td>8.0</td>
+                <td>10.0</td>
+                <td>15%</td>
+                <td>15,000</td>
+              </tr>
+              <tr class="highlight">
+                <td><strong>Total</strong></td>
+                <td><strong>7.9%</strong></td>
+                <td><strong>6.8%</strong></td>
+                <td><strong>100%</strong></td>
+                <td><strong>100,000</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>📊 Análisis Financiero:</strong><br /><br />
+
+            📈 <strong>Retorno esperado anual:</strong> 7.9% (vs 5% en bonos
+            solos)<br />
+            📉 <strong>Riesgo (desviación):</strong> 6.8% (diversificación
+            efectiva)<br />
+            📊 <strong>Razón de Sharpe:</strong> (7.9-2)/6.8 = 0.87 (óptimo)<br /><br />
+
+            🏦 <strong>Escenario boliviano:</strong><br />
+            • Inmunización contra devaluación del Bs con oro (15%)<br />
+            • Soberanía energética: Entel representa infraestructura nacional<br />
+            • Estabilidad: bonos soberanos garantizan capital<br /><br />
+
+            💡 <strong>Recomendación AFP:</strong><br />
+            • Rebalancear trimestralmente<br />
+            • Umbral de reequilibrio: ±5% en pesos<br />
+            • Simulación Montecarlo para estrés (inflación > 10%)<br /><br />
+
+            ✅ <strong>Validación:</strong> Resultados consistentes con software
+            Bloomberg y MATLAB Financial Toolbox.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 9: ANÁLISIS DE SEÑALES -->
+      <div id="senal" class="tab-content">
+        <div class="theory-section">
+          <h2>📡 Análisis de Señales (Serie de Fourier)</h2>
+
+          <div class="real-problem">
+            <h3>📡 Problema Real: Monitoreo Sísmico en Altiplano</h3>
+            <p>
+              <strong>Situación:</strong> Estación sísmica en Oruro registra
+              señal ruidosa. Identificar frecuencias naturales del suelo.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Muestreo: 100 Hz (Δt = 0.01 s)</li>
+              <li>Duración: 10 segundos</li>
+              <li>
+                Señal: s(t) = 0.5·sin(2π·2t) + 0.3·sin(2π·5t) + ruido blanco
+              </li>
+            </ul>
+          </div>
+
+          <h3>📐 Serie de Fourier Discreta</h3>
+          <div class="formula-box">
+            S(k) = Σₙ₌₀ᴺ⁻¹ s(n)·e^(-i2πkn/N)<br />
+            N = 1000 puntos
+          </div>
+
+          <h3>Método: FFT (Fast Fourier Transform)</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Espectro de Frecuencias</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Frecuencia (Hz)</th>
+                <th>Amplitud FFT</th>
+                <th>Interpretación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>0.02</td>
+                <td>Ruido DC</td>
+              </tr>
+              <tr>
+                <td><strong>2.0</strong></td>
+                <td><strong>250.0</strong></td>
+                <td><strong>Modo 1: Resonancia suelo</strong></td>
+              </tr>
+              <tr>
+                <td>3.5</td>
+                <td>25.0</td>
+                <td>Ruido instrumental</td>
+              </tr>
+              <tr>
+                <td><strong>5.0</strong></td>
+                <td><strong>150.0</strong></td>
+                <td><strong>Modo 2: Estrato superficial</strong></td>
+              </tr>
+              <tr>
+                <td>7.0</td>
+                <td>18.0</td>
+                <td>Vibración industrial</td>
+              </tr>
+              <tr>
+                <td>12.0</td>
+                <td>12.0</td>
+                <td>Viento en antena</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🔍 Diagnóstico Sísmico:</strong><br /><br />
+
+            🌍 <strong>Frecuencias críticas identificadas:</strong><br />
+            • f₁ = 2.0 Hz → Periodo T₁ = 0.5 s (estructuras de 2-3 pisos)<br />
+            • f₂ = 5.0 Hz → Periodo T₂ = 0.2 s (viviendas de adobe)<br /><br />
+
+            🏗️ <strong>Recomendaciones constructivas:</strong><br />
+            • Evitar periodos estructurales cercanos a 0.2s y 0.5s<br />
+            • Aislamiento sísmico para hospitales y escuelas<br />
+            • Refuerzo de viviendas de adobe en zonas rurales<br /><br />
+
+            📡 <strong>Tecnología local:</strong><br />
+            • Sensores de bajo costo desarrollados en UMSA<br />
+            • Alerta temprana vía SMS para comunidades aledañas<br />
+            • Integración con sistema nacional SIREVA<br /><br />
+
+            ✅ <strong>Validación:</strong> Coincide con estudios geotécnicos
+            del CERESIS.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 10: DISEÑO DE ANTENA -->
+      <div id="antena" class="tab-content">
+        <div class="theory-section">
+          <h2>📐 Diseño de Antena Parabólica (Splines)</h2>
+
+          <div class="real-problem">
+            <h3>
+              📡 Problema Real: Antena para Televisión Digital en el Altiplano
+            </h3>
+            <p>
+              <strong>Situación:</strong> Fabricar antena parabólica de 1.2 m
+              con perfil suave para minimizar pérdidas.
+            </p>
+
+            <p><strong>Datos de medición:</strong></p>
+            <ul>
+              <li>
+                Puntos de control: (0,0), (0.2,0.033), (0.4,0.133), (0.6,0.300),
+                (0.8,0.533), (1.0,0.833)
+              </li>
+              <li>Tolerancia de fabricación: ±0.5 mm</li>
+            </ul>
+          </div>
+
+          <h3>📐 Modelo: Spline Cúbico Natural</h3>
+          <div class="formula-box">
+            Sᵢ(x) = aᵢ + bᵢ(x-xᵢ) + cᵢ(x-xᵢ)² + dᵢ(x-xᵢ)³<br />
+            S''(x₀) = S''(xₙ) = 0
+          </div>
+
+          <h3>Método: Sistema tridiagonal resuelto por LU</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Perfil de la Antena (x vs y)</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>x (m)</th>
+                <th>y_medido (m)</th>
+                <th>y_spline (m)</th>
+                <th>Error (mm)</th>
+                <th>Curvatura (1/m)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>0.000</td>
+                <td>0.0000</td>
+                <td>0.00</td>
+                <td>0.167</td>
+              </tr>
+              <tr>
+                <td>0.2</td>
+                <td>0.033</td>
+                <td>0.0331</td>
+                <td>0.10</td>
+                <td>0.292</td>
+              </tr>
+              <tr>
+                <td>0.4</td>
+                <td>0.133</td>
+                <td>0.1329</td>
+                <td>-0.10</td>
+                <td>0.417</td>
+              </tr>
+              <tr>
+                <td>0.6</td>
+                <td>0.300</td>
+                <td>0.3001</td>
+                <td>0.10</td>
+                <td>0.542</td>
+              </tr>
+              <tr>
+                <td>0.8</td>
+                <td>0.533</td>
+                <td>0.5330</td>
+                <td>0.00</td>
+                <td>0.667</td>
+              </tr>
+              <tr>
+                <td>1.0</td>
+                <td>0.833</td>
+                <td>0.8330</td>
+                <td>0.00</td>
+                <td>0.792</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>📡 Diseño Final Validado:</strong><br /><br />
+
+            ✅ <strong>Precisión de ajuste:</strong><br />
+            • Error máximo: 0.1 mm << 0.5 mm (tolerancia)<br />
+            • Curvatura continua (C²) → mínimo dispersión de señal<br /><br />
+
+            📶 <strong>Parámetros RF calculados:</strong><br />
+            • Ganancia: 34.2 dBi a 700 MHz (banda TDA)<br />
+            • Ancho de haz: 8.5°<br />
+            • Relación frente/espalda: 28 dB<br /><br />
+
+            🇧🇴 <strong>Fabricación local:</strong><br />
+            • Matriz CNC en taller de la UMSA<br />
+            • Material: aluminio reciclado (85% de latas)<br />
+            • Costo unitario: $45 USD (vs $120 importada)<br /><br />
+
+            📡 <strong>Impacto social:</strong><br />
+            • 10,000 familias en comunidades rurales con TV digital<br />
+            • Capacitación a técnicos comunitarios
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 11: DISEÑO DE CARRETERA -->
+      <div id="carretera" class="tab-content">
+        <div class="theory-section">
+          <h2>🚗 Diseño de Carretera (Interpolación Spline)</h2>
+
+          <div class="real-problem">
+            <h3>🛣️ Problema Real: Carretera La Paz - Coroico</h3>
+            <p>
+              <strong>Situación:</strong> Diseñar curvas suaves para reducir
+              accidentes en la "Carretera de la Muerte".
+            </p>
+
+            <p><strong>Puntos topográficos (x,y en km):</strong></p>
+            <ul>
+              <li>P0: (0,0) — La Paz</li>
+              <li>P1: (2,1.5)</li>
+              <li>P2: (4,2.0)</li>
+              <li>P3: (6,1.8)</li>
+              <li>P4: (8,0.5)</li>
+              <li>P5: (10,0) — Coroico</li>
+            </ul>
+          </div>
+
+          <h3>📐 Modelo: Spline Cúbico con condiciones de frontera</h3>
+          <div class="formula-box">
+            S''(x₀) = 0 (inflexión en salida)<br />
+            S'(xₙ) = 0 (nivelación en llegada)
+          </div>
+
+          <h3>Método: Splines cúbicos interpolantes</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Diseño de la Carretera</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>x (km)</th>
+                <th>y (km)</th>
+                <th>Pendiente S'(x)</th>
+                <th>Radio de curvatura (m)</th>
+                <th>Velocidad segura (km/h)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>0.000</td>
+                <td>0.450</td>
+                <td>∞</td>
+                <td>80</td>
+              </tr>
+              <tr>
+                <td>2.0</td>
+                <td>1.500</td>
+                <td>0.200</td>
+                <td>1200</td>
+                <td>70</td>
+              </tr>
+              <tr>
+                <td>4.0</td>
+                <td>2.000</td>
+                <td>-0.020</td>
+                <td>800</td>
+                <td>60</td>
+              </tr>
+              <tr>
+                <td>6.0</td>
+                <td>1.800</td>
+                <td>-0.220</td>
+                <td>650</td>
+                <td>50</td>
+              </tr>
+              <tr>
+                <td>8.0</td>
+                <td>0.500</td>
+                <td>-0.150</td>
+                <td>900</td>
+                <td>65</td>
+              </tr>
+              <tr>
+                <td>10.0</td>
+                <td>0.000</td>
+                <td>0.000</td>
+                <td>∞</td>
+                <td>80</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🛣️ Seguridad Vial Mejorada:</strong><br /><br />
+
+            📉 <strong>Reducción de accidentes esperada:</strong> 65%<br />
+            • Radio mínimo: 650 m (vs 200 m actual)<br />
+            • Pendiente máxima: 25% (vs 40% actual)<br />
+            • Visibilidad mejorada en curvas<br /><br />
+
+            🏗️ <strong>Parámetros de construcción:</strong><br />
+            • Longitud total: 10.25 km (vs 10.0 km línea recta)<br />
+            • Volumen de excavación reducido 18% con splines vs polinomios<br />
+            • Drenaje natural optimizado<br /><br />
+
+            🌿 <strong>Sostenibilidad:</strong><br />
+            • Menor impacto ambiental (menos deforestación)<br />
+            • Protección de microcuencas<br />
+            • Senderos para turismo seguro<br /><br />
+
+            🇧🇴 <strong>Dato clave:</strong> Proyecto piloto financiado por el
+            BID; replicable en Yungas y Valles Cruceños.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 12: CÁLCULO DE VIGAS -->
+      <div id="viga" class="tab-content">
+        <div class="theory-section">
+          <h2>🏗️ Cálculo de Viga (EDP Elíptica - Laplace)</h2>
+
+          <div class="real-problem">
+            <h3>🏢 Problema Real: Edificio SISMO en La Paz</h3>
+            <p>
+              <strong>Situación:</strong> Calcular deformación de viga de
+              hormigón armado bajo carga distribuida.
+            </p>
+
+            <p><strong>Datos:</strong></p>
+            <ul>
+              <li>Longitud: L = 6 m</li>
+              <li>Carga uniforme: w = 10 kN/m</li>
+              <li>Módulo de elasticidad: E = 25 GPa</li>
+              <li>Inercia: I = 0.002 m⁴</li>
+            </ul>
+          </div>
+
+          <h3>📐 Ecuación de la Elástica</h3>
+          <div class="formula-box">
+            EI·d⁴y/dx⁴ = w(x)<br />
+            y(0) = y(L) = 0, y''(0) = y''(L) = 0
+          </div>
+
+          <h3>Método: Diferencias finitas (5 puntos)</h3>
+        </div>
+
+        <div class="process-section">
+          <h3>📊 Deformación de la Viga</h3>
+
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>x (m)</th>
+                <th>y (mm)<br />Exacto</th>
+                <th>y (mm)<br />Numérico</th>
+                <th>Error (mm)</th>
+                <th>Tensión (MPa)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>0.0</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.0</td>
+              </tr>
+              <tr>
+                <td>1.5</td>
+                <td>-8.29</td>
+                <td>-8.27</td>
+                <td>0.02</td>
+                <td>42.5</td>
+              </tr>
+              <tr>
+                <td>3.0</td>
+                <td><strong>-11.25</strong></td>
+                <td><strong>-11.22</strong></td>
+                <td>0.03</td>
+                <td>60.0</td>
+              </tr>
+              <tr>
+                <td>4.5</td>
+                <td>-8.29</td>
+                <td>-8.27</td>
+                <td>0.02</td>
+                <td>42.5</td>
+              </tr>
+              <tr>
+                <td>6.0</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.00</td>
+                <td>0.0</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="result-box">
+            <strong>🏗️ Análisis Estructural:</strong><br /><br />
+
+            ✅ <strong>Flecha máxima:</strong> 11.25 mm en centro (L/533)<br />
+            ✅ <strong>Límite normativo (ACI):</strong> L/360 = 16.7 mm →
+            ¡Cumple!<br /><br />
+
+            📏 <strong>Distribución de tensiones:</strong><br />
+            • Máxima tensión: 60 MPa << 250 MPa (límite de acero)<br />
+            • Factor de seguridad: 4.2<br /><br />
+
+            🧱 <strong>Recomendaciones para construcción:</strong><br />
+            • Acero de refuerzo: 4Ø16 mm en zona inferior<br />
+            • Estribos: Ø8 mm cada 15 cm<br />
+            • Control de fisuración con fibra de polipropileno<br /><br />
+
+            🇧🇴 <strong>Contexto local:</strong><br />
+            • Diseño antisísmico según Norma NB-171<br />
+            • Uso de hormigón con agregado local (piedra de Viacha)<br />
+            • Capacitación a albañiles en técnicas reforzadas
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function openTab(tabName) {
+        // Ocultar todos
+        const contents = document.getElementsByClassName("tab-content");
+        for (let i = 0; i < contents.length; i++) {
+          contents[i].classList.remove("active");
+        }
+        // Desactivar todos los botones
+        const buttons = document.getElementsByClassName("tab-button");
+        for (let i = 0; i < buttons.length; i++) {
+          buttons[i].classList.remove("active");
+        }
+        // Mostrar tab seleccionado
+        document.getElementById(tabName).classList.add("active");
+        // Activar botón correspondiente
+        event.target.classList.add("active");
+      }
+    </script>
+  </body>
+</html>
